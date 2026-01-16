@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Viewer</title>
+    
+    <!-- Fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #141824;
+            --bg-tertiary: #1d2333;
+            --bg-card: #1a1f2e;
+            
+            --text-primary: #e8eaf0;
+            --text-secondary: #a8adb8;
+            --text-tertiary: #6b7280;
+            
+            --accent-blue: #4a9eff;
+            --accent-cyan: #22d3ee;
+            --accent-amber: #fbbf24;
+            --accent-emerald: #34d399;
+            --accent-rose: #fb7185;
+            --accent-purple: #a78bfa;
+            
+            --border-color: #2a3142;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+            
+            --font-display: 'Fraunces', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(74, 158, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(167, 139, 250, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 1;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        h1 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        /* File Upload */
+        .upload-section {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+        
+        .upload-section:hover {
+            border-color: var(--accent-blue);
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+        
+        .upload-section.has-file {
+            border-color: var(--accent-emerald);
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.05) 0%, transparent 100%);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .file-name {
+            margin-top: 1rem;
+            color: var(--accent-emerald);
+            font-weight: 500;
+        }
+
+        /* Filters Section */
+        .filters-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            animation: fadeIn 0.8s ease-out 0.3s both;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .filter-select:hover {
+            border-color: var(--accent-blue);
+            background: var(--bg-tertiary);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+        }
+
+        .filter-select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: var(--font-display);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-card:nth-child(1) .stat-value { color: var(--accent-blue); }
+        .stat-card:nth-child(2) .stat-value { color: var(--accent-amber); }
+        .stat-card:nth-child(3) .stat-value { color: var(--accent-emerald); }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+        
+        /* Tickets Grid */
+        .tickets-container {
+            display: grid;
+            gap: 2rem;
+        }
+        
+        /* Ticket Card */
+        .ticket-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        
+        .ticket-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-blue);
+        }
+        
+        /* Ticket Header */
+        .ticket-header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .ticket-number {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: -0.01em;
+        }
+        
+        .ticket-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 0.375rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-type {
+            background: rgba(74, 158, 255, 0.2);
+            color: var(--accent-blue);
+            border: 1px solid rgba(74, 158, 255, 0.3);
+        }
+        
+        .badge-impact {
+            background: rgba(251, 113, 133, 0.2);
+            color: var(--accent-rose);
+            border: 1px solid rgba(251, 113, 133, 0.3);
+        }
+        
+        .badge-region {
+            background: rgba(167, 139, 250, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+        
+        /* Ticket Body */
+        .ticket-body {
+            padding: 2rem;
+        }
+        
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+        
+        .info-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            font-weight: 600;
+        }
+        
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .description-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        .description-box .info-label {
+            margin-bottom: 0.5rem;
+        }
+        
+        .description-box .info-value {
+            line-height: 1.7;
+        }
+        
+        /* Sections */
+        .section {
+            margin-top: 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .section-count {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        /* Events Grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1rem;
+        }
+        
+        .event-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+        
+        .event-card:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-amber);
+        }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .event-id {
+            font-weight: 700;
+            color: var(--accent-amber);
+            font-family: var(--font-display);
+        }
+        
+        .alarm-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .alarm-critical { 
+            background: rgba(251, 113, 133, 0.2); 
+            color: var(--accent-rose);
+        }
+        
+        .alarm-major { 
+            background: rgba(251, 191, 36, 0.2); 
+            color: var(--accent-amber);
+        }
+        
+        .alarm-warning { 
+            background: rgba(251, 191, 36, 0.15); 
+            color: var(--accent-amber);
+        }
+        
+        .event-details {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        /* Journal Timeline */
+        .journal-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .journal-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+        }
+        
+        .journal-entry {
+            position: relative;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            margin-left: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .journal-entry::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 1.5rem;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-blue);
+            border: 3px solid var(--bg-card);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.2);
+        }
+        
+        .journal-entry:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-blue);
+        }
+        
+        .journal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .journal-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .journal-type {
+            padding: 0.25rem 0.625rem;
+            background: rgba(52, 211, 153, 0.2);
+            color: var(--accent-emerald);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .journal-author {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .journal-timestamp {
+            color: var(--text-tertiary);
+            font-size: 0.875rem;
+            font-family: monospace;
+        }
+        
+        .journal-short-desc {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-height: 100px;
+            overflow-y: auto;
+            color: var(--text-primary);
+            font-weight: 500;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .journal-text {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        /* Scrollbar Styling */
+        .journal-short-desc::-webkit-scrollbar,
+        .journal-text::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .journal-short-desc::-webkit-scrollbar-track,
+        .journal-text::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 3px;
+        }
+        
+        .journal-short-desc::-webkit-scrollbar-thumb,
+        .journal-text::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 3px;
+        }
+        
+        .journal-short-desc::-webkit-scrollbar-thumb:hover,
+        .journal-text::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-tertiary);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .ticket-header {
+                padding: 1.5rem;
+            }
+            
+            .ticket-body {
+                padding: 1.5rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 1rem;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Ticket Navigation */
+        .ticket-nav {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 1000;
+        }
+
+        .ticket-nav-button {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .ticket-nav-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ticket-nav-button:active {
+            transform: translateY(0);
+        }
+
+        .ticket-nav-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .ticket-nav-button svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ticket Viewer</h1>
+            <p class="subtitle">Incident Management Dashboard</p>
+        </header>
+        
+        <div class="upload-section" id="uploadSection">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".json" />
+                <label for="fileInput" class="file-input-label">
+                    <span>📁</span>
+                    <span>Choose JSON File</span>
+                </label>
+            </div>
+            <div id="fileName" class="file-name"></div>
+        </div>
+
+        <div class="filters-section" id="filtersSection" style="display: none;">
+            <div class="filter-group">
+                <label for="saFilter" class="filter-label">Service Affecting</label>
+                <select id="saFilter" class="filter-select">
+                    <option value="0">No Filter</option>
+                    <option value="24" selected>24 hours</option>
+                    <option value="36">36 hours</option>
+                    <option value="48">48 hours</option>
+                    <option value="60">60 hours</option>
+                    <option value="72">72 hours</option>
+                    <option value="84">84 hours</option>
+                    <option value="96">96 hours</option>
+                    <option value="108">108 hours</option>
+                    <option value="120">120 hours</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="nsaFilter" class="filter-label">Non-Service Affecting</label>
+                <select id="nsaFilter" class="filter-select">
+                    <option value="0">No Filter</option>
+                    <option value="24" selected>24 hours</option>
+                    <option value="36">36 hours</option>
+                    <option value="48">48 hours</option>
+                    <option value="60">60 hours</option>
+                    <option value="72">72 hours</option>
+                    <option value="84">84 hours</option>
+                    <option value="96">96 hours</option>
+                    <option value="108">108 hours</option>
+                    <option value="120">120 hours</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading tickets...</p>
+        </div>
+        
+        <div id="statsBar" style="display: none;"></div>
+        <div id="ticketsContainer"></div>
+    </div>
+    <div class="ticket-nav" id="ticketNav" aria-label="Ticket navigation">
+        <button class="ticket-nav-button" id="navTop" title="Back to filters" aria-label="Back to filters">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 6h12" />
+                <path d="M12 18V8" />
+                <path d="M7.5 12.5L12 8l4.5 4.5" />
+            </svg>
+        </button>
+        <button class="ticket-nav-button" id="navPrev" title="Previous ticket" aria-label="Previous ticket">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5" />
+                <path d="M7.5 9.5L12 5l4.5 4.5" />
+            </svg>
+        </button>
+        <button class="ticket-nav-button" id="navNext" title="Next ticket" aria-label="Next ticket">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="M7.5 14.5L12 19l4.5-4.5" />
+            </svg>
+        </button>
+    </div>
+    
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+        const fileName = document.getElementById('fileName');
+        const loading = document.getElementById('loading');
+        const statsBar = document.getElementById('statsBar');
+        const ticketsContainer = document.getElementById('ticketsContainer');
+        const filtersSection = document.getElementById('filtersSection');
+        const saFilter = document.getElementById('saFilter');
+        const nsaFilter = document.getElementById('nsaFilter');
+        const ticketNav = document.getElementById('ticketNav');
+        const navTop = document.getElementById('navTop');
+        const navPrev = document.getElementById('navPrev');
+        const navNext = document.getElementById('navNext');
+
+        let allTicketsData = null;
+        let ticketElements = [];
+        let navUpdateScheduled = false;
+
+        fileInput.addEventListener('change', handleFileSelect);
+        saFilter.addEventListener('change', applyFilters);
+        nsaFilter.addEventListener('change', applyFilters);
+        
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            fileName.textContent = `Selected: ${file.name}`;
+            uploadSection.classList.add('has-file');
+            
+            loading.classList.add('active');
+            ticketsContainer.innerHTML = '';
+            statsBar.style.display = 'none';
+            filtersSection.style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    allTicketsData = data;
+                    setTimeout(() => {
+                        filtersSection.style.display = 'flex';
+                        applyFilters();
+                        loading.classList.remove('active');
+                    }, 300);
+                } catch (error) {
+                    alert('Error parsing JSON file: ' + error.message);
+                    loading.classList.remove('active');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function applyFilters() {
+            if (!allTicketsData) return;
+
+            const saHours = parseInt(saFilter.value, 10);
+            const nsaHours = parseInt(nsaFilter.value, 10);
+
+            const tickets = allTicketsData.tickets || [];
+            const filteredTickets = tickets.filter(ticket => {
+                const hoursUnoToMaxAt = parseFloat(ticket.hours_uno_to_max_at) || 0;
+                const impact = ticket.impact || '';
+
+                if (impact === 'Service Affecting') {
+                    return saHours === 0 || hoursUnoToMaxAt >= saHours;
+                }
+
+                if (impact === 'Non-Service Affecting') {
+                    return nsaHours === 0 || hoursUnoToMaxAt >= nsaHours;
+                }
+
+                return true;
+            });
+
+            displayTickets({ tickets: filteredTickets });
+        }
+
+        function getScrollBehavior() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        }
+
+        function scrollToElement(element) {
+            if (!element) return;
+            element.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+        }
+
+        function getCurrentTicketIndex() {
+            if (ticketElements.length === 0) return -1;
+            const offset = 100;
+            let currentIndex = 0;
+            for (let i = 0; i < ticketElements.length; i += 1) {
+                const rect = ticketElements[i].getBoundingClientRect();
+                if (rect.top - offset <= 0) {
+                    currentIndex = i;
+                } else {
+                    break;
+                }
+            }
+            return currentIndex;
+        }
+
+        function updateNavState() {
+            if (ticketElements.length === 0) return;
+            const index = getCurrentTicketIndex();
+            navPrev.disabled = index <= 0;
+            navNext.disabled = index >= ticketElements.length - 1;
+        }
+
+        function scheduleNavUpdate() {
+            if (navUpdateScheduled) return;
+            navUpdateScheduled = true;
+            requestAnimationFrame(() => {
+                navUpdateScheduled = false;
+                updateNavState();
+            });
+        }
+
+        navTop.addEventListener('click', () => {
+            scrollToElement(filtersSection);
+        });
+
+        navPrev.addEventListener('click', () => {
+            const index = getCurrentTicketIndex();
+            scrollToElement(ticketElements[index - 1]);
+        });
+
+        navNext.addEventListener('click', () => {
+            const index = getCurrentTicketIndex();
+            scrollToElement(ticketElements[index + 1]);
+        });
+
+        window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+        window.addEventListener('resize', scheduleNavUpdate);
+        
+        function displayTickets(data) {
+            const tickets = data.tickets || [];
+            
+            if (tickets.length === 0) {
+                ticketsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h2>No Tickets Found</h2>
+                        <p>The selected file doesn't contain any ticket data.</p>
+                    </div>
+                `;
+                ticketNav.style.display = 'none';
+                return;
+            }
+            
+            // Calculate stats
+            const totalEvents = tickets.reduce((sum, t) => sum + (t.netcool_events?.length || 0), 0);
+            const totalJournals = tickets.reduce((sum, t) => sum + (t.journal?.length || 0), 0);
+            
+            // Display stats
+            statsBar.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${tickets.length}</div>
+                    <div class="stat-label">Total Tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalEvents}</div>
+                    <div class="stat-label">Netcool Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalJournals}</div>
+                    <div class="stat-label">Journal Entries</div>
+                </div>
+            `;
+            statsBar.style.display = 'flex';
+            
+            // Display tickets
+            const ticketsHTML = tickets.map((ticket, index) => {
+                const delay = Math.min(index * 0.05, 0.5);
+                return createTicketCard(ticket, delay);
+            }).join('');
+            
+            ticketsContainer.innerHTML = `<div class="tickets-container">${ticketsHTML}</div>`;
+            ticketElements = Array.from(ticketsContainer.querySelectorAll('.ticket-card'));
+            ticketNav.style.display = ticketElements.length ? 'flex' : 'none';
+            scheduleNavUpdate();
+        }
+        
+        function createTicketCard(ticket, delay) {
+            return `
+                <div class="ticket-card" style="animation-delay: ${delay}s;">
+                    ${createTicketHeader(ticket)}
+                    ${createTicketBody(ticket)}
+                </div>
+            `;
+        }
+        
+        function createTicketHeader(ticket) {
+            return `
+                <div class="ticket-header">
+                    <div>
+                        <div class="ticket-number">${escapeHtml(ticket.ticket_number || 'N/A')}</div>
+                    </div>
+                    <div class="ticket-meta">
+                        ${ticket.ticket_type ? `<span class="badge badge-type">${escapeHtml(ticket.ticket_type)}</span>` : ''}
+                        ${ticket.impact ? `<span class="badge badge-impact">${escapeHtml(ticket.impact)}</span>` : ''}
+                        ${ticket.region ? `<span class="badge badge-region">${escapeHtml(ticket.region)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function createTicketBody(ticket) {
+            return `
+                <div class="ticket-body">
+                    ${createInfoGrid(ticket)}
+                    ${ticket.description ? createDescriptionBox(ticket.description) : ''}
+                    ${createNetcoolEvents(ticket.netcool_events)}
+                    ${createJournalTimeline(ticket.journal)}
+                </div>
+            `;
+        }
+        
+        function createInfoGrid(ticket) {
+            const fields = [
+                { label: 'Site ID', value: ticket.site_id },
+                { label: 'System', value: ticket.system },
+                { label: 'Category', value: ticket.category },
+                { label: 'Type', value: ticket.type },
+                { label: 'Item', value: ticket.item },
+                { label: 'Occurrence Date', value: ticket.uno_occurrence_date },
+                { label: 'Symptom Device', value: ticket.symptomdevicealias },
+                { label: 'Created By', value: ticket.createdby },
+                { label: 'Assigned To', value: ticket.assignedtologinname },
+                { label: 'Ticket Open Time', value: formatTicketOpenTime(ticket.hours_uno_to_max_at), alwaysShow: true }
+            ].filter(f => f.value || f.alwaysShow);
+
+            if (fields.length === 0) return '';
+
+            return `
+                <div class="info-grid">
+                    ${fields.map(field => `
+                        <div class="info-item">
+                            <div class="info-label">${field.label}</div>
+                            <div class="info-value">${escapeHtml(String(field.value || 'N/A'))}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function formatTicketOpenTime(hoursValue) {
+            // Return null for undefined, null, or empty string
+            if (hoursValue === undefined || hoursValue === null || hoursValue === '') {
+                return null;
+            }
+
+            // Convert to number if it's a string
+            const numHours = typeof hoursValue === 'string' ? parseFloat(hoursValue) : hoursValue;
+
+            // Check if it's a valid number
+            if (isNaN(numHours) || numHours < 0) {
+                return null;
+            }
+
+            // Round to nearest hour
+            const totalHours = Math.round(numHours);
+
+            // Calculate days and remaining hours
+            const days = Math.floor(totalHours / 24);
+            const hours = totalHours % 24;
+
+            // Format the output
+            const parts = [];
+            if (days > 0) {
+                parts.push(`${days} day${days !== 1 ? 's' : ''}`);
+            }
+            if (hours > 0 || days === 0) {
+                parts.push(`${hours} hour${hours !== 1 ? 's' : ''}`);
+            }
+
+            return parts.join(', ');
+        }
+        
+        function createDescriptionBox(description) {
+            return `
+                <div class="description-box">
+                    <div class="info-label">Description</div>
+                    <div class="info-value">${escapeHtml(description)}</div>
+                </div>
+            `;
+        }
+        
+        function createNetcoolEvents(events) {
+            if (!events || events.length === 0) return '';
+            
+            return `
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Netcool Events</div>
+                        <div class="section-count">${events.length}</div>
+                    </div>
+                    <div class="events-grid">
+                        ${events.map(event => createEventCard(event)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function createEventCard(event) {
+            const condition = event.alarmcondition?.toLowerCase() || '';
+            let alarmClass = 'alarm-warning';
+            if (condition.includes('critical')) alarmClass = 'alarm-critical';
+            else if (condition.includes('major')) alarmClass = 'alarm-major';
+            
+            return `
+                <div class="event-card">
+                    <div class="event-header">
+                        <div class="event-id">${escapeHtml(event.eventid || 'N/A')}</div>
+                        ${event.alarmcondition ? `<span class="alarm-badge ${alarmClass}">${escapeHtml(event.alarmcondition)}</span>` : ''}
+                    </div>
+                    <div class="event-details">
+                        ${event.service ? `
+                            <div class="info-item">
+                                <div class="info-label">Service</div>
+                                <div class="info-value">${escapeHtml(event.service)}</div>
+                            </div>
+                        ` : ''}
+                        ${event.netype ? `
+                            <div class="info-item">
+                                <div class="info-label">NE Type</div>
+                                <div class="info-value">${escapeHtml(event.netype)}</div>
+                            </div>
+                        ` : ''}
+                        ${event.alarmsummary ? `
+                            <div class="info-item">
+                                <div class="info-label">Alarm Summary</div>
+                                <div class="info-value">${escapeHtml(event.alarmsummary)}</div>
+                            </div>
+                        ` : ''}
+                        ${event.alarmtext ? `
+                            <div class="info-item">
+                                <div class="info-label">Alarm Text</div>
+                                <div class="info-value">${escapeHtml(event.alarmtext)}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function createJournalTimeline(journals) {
+            if (!journals || journals.length === 0) return '';
+            
+            return `
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Journal Timeline</div>
+                        <div class="section-count">${journals.length}</div>
+                    </div>
+                    <div class="journal-timeline">
+                        ${journals.map(entry => createJournalEntry(entry)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function createJournalEntry(entry) {
+            const timestamp = formatTimestamp(entry.datecreated);
+            
+            return `
+                <div class="journal-entry">
+                    <div class="journal-header">
+                        <div class="journal-meta">
+                            ${entry.journaltype ? `<span class="journal-type">${escapeHtml(entry.journaltype)}</span>` : ''}
+                            ${entry.createdby_1 ? `<span class="journal-author">by ${escapeHtml(entry.createdby_1)}</span>` : ''}
+                        </div>
+                        ${timestamp ? `<div class="journal-timestamp">${timestamp}</div>` : ''}
+                    </div>
+                    ${entry.shortdescription ? `
+                        <div class="journal-short-desc">${escapeHtml(entry.shortdescription)}</div>
+                    ` : ''}
+                    ${entry.journal_text ? `
+                        <div class="journal-text">${escapeHtml(entry.journal_text)}</div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function formatTimestamp(epochSeconds) {
+            if (!epochSeconds) return '';
+            
+            // Convert to milliseconds and create date in GMT-5
+            const date = new Date(epochSeconds * 1000);
+            
+            // Get UTC time and subtract 5 hours for GMT-5
+            const utcTime = date.getTime();
+            const gmt5Offset = 5 * 60 * 60 * 1000; // 5 hours in milliseconds
+            const gmt5Time = new Date(utcTime - gmt5Offset);
+            
+            // Format: YYYY-MM-DD HH:MM:SS GMT-5
+            const year = gmt5Time.getUTCFullYear();
+            const month = String(gmt5Time.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(gmt5Time.getUTCDate()).padStart(2, '0');
+            const hours = String(gmt5Time.getUTCHours()).padStart(2, '0');
+            const minutes = String(gmt5Time.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(gmt5Time.getUTCSeconds()).padStart(2, '0');
+            
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} GMT-5`;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
