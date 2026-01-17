@@ -366,6 +366,7 @@
             display: flex;
             flex-direction: column;
             gap: var(--space-xs);
+            min-width: 0;
         }
 
         .info-label {
@@ -435,8 +436,8 @@
         /* Events Grid */
         .events-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: var(--space-sm);
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: var(--space-md);
         }
 
         .event-card {
@@ -445,6 +446,7 @@
             border-radius: 6px;
             padding: var(--space-md);
             transition: all 0.15s ease;
+            overflow: hidden;
         }
 
         .event-card:hover {
@@ -493,6 +495,46 @@
         .event-details {
             display: grid;
             gap: var(--space-sm);
+        }
+
+        .alarm-text-container {
+            max-height: 150px;
+            width: 100%;
+            max-width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: var(--space-sm);
+            box-sizing: border-box;
+        }
+
+        .alarm-text-container .info-value {
+            color: var(--text-primary);
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .alarm-text-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .alarm-text-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .alarm-text-container::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 2px;
+        }
+
+        .alarm-text-container::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
         }
 
         /* Journal Timeline */
@@ -1182,7 +1224,9 @@
                         ${event.alarmtext ? `
                             <div class="info-item">
                                 <div class="info-label">Alarm Text</div>
-                                <div class="info-value">${escapeHtml(event.alarmtext)}</div>
+                                <div class="alarm-text-container">
+                                    <div class="info-value">${escapeHtml(event.alarmtext)}</div>
+                                </div>
                             </div>
                         ` : ''}
                     </div>
